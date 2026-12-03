@@ -2,6 +2,11 @@
 
 One line per commit, newest first; a version heading marks the commit that began it.
 
+## 2.1.1 — 2026-12-03
+
+- Version 2.1.1: citation metadata for the Zenodo archive  `c8da55b`  2026-12-03
+- Changelog for 2.1.0  `0f64bf7`  2026-11-12
+
 ## 2.1.0 — 2026-11-12
 
 - Version 2.1.0: FACET as a Python library, with a manual whose examples are run  `a5a8279`  2026-11-12
