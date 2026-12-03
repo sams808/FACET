@@ -392,6 +392,12 @@ returned; the test suite rebuilds it to confirm that it still does. Six
 crystal structures and a small practice glass model are bundled, so the
 examples run as written (`facet.example("quartz")`, `facet.example("glass")`).
 
+## Citing FACET
+
+Each release is archived on Zenodo with a DOI of its own. `CITATION.cff`
+holds the citation, and GitHub's *Cite this repository* shows it. Cite the
+version that produced the numbers (`facet.__version__`, or Help ▸ About).
+
 ## Status
 
 Version 1.0.0 (2026-10-14) implements the hundred proposals of
