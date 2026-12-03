@@ -4,7 +4,8 @@
   "creators": [
     {
       "name": "Soudani, Sami",
-      "affiliation": "Washington State University"
+      "affiliation": "Washington State University",
+      "orcid": "0009-0001-9301-2566"
     }
   ],
   "description": "<p>FACET is a desktop application and a Python library for the coordination analysis of crystal structures and of molecular-dynamics models of glasses. Coordination numbers are cut by partial bond valence rather than by distance, and each is reported with the range of threshold over which it holds. It also computes bond-valence sums, powder patterns, pair distribution functions, glass descriptors (Qn, oxygen speciation, rings, scattering, dynamics) and optical basicity.</p>",

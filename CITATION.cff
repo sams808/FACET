@@ -6,6 +6,7 @@ authors:
   - family-names: Soudani
     given-names: Sami
     affiliation: "Washington State University"
+    orcid: "https://orcid.org/0009-0001-9301-2566"
 version: "2.1.1"
 date-released: "2026-12-03"
 license: MIT
