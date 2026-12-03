@@ -10,6 +10,7 @@ version: "2.1.1"
 date-released: "2026-12-03"
 license: MIT
 repository-code: "https://github.com/sams808/FACET"
+doi: 10.5281/zenodo.24800281
 abstract: >-
   FACET is a desktop application and a Python library for the coordination
   analysis of crystal structures and of molecular-dynamics models of glasses.

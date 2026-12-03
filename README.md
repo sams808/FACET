@@ -1,6 +1,7 @@
 # FACET
 
 [![ci](https://github.com/sams808/FACET/actions/workflows/ci.yml/badge.svg)](https://github.com/sams808/FACET/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24800281.svg)](https://doi.org/10.5281/zenodo.24800281)
 
 Coordination analysis from crystal structure files and from molecular-dynamics
 models of glasses, for people who do not write code. Windows desktop
@@ -394,7 +395,9 @@ examples run as written (`facet.example("quartz")`, `facet.example("glass")`).
 
 ## Citing FACET
 
-Each release is archived on Zenodo with a DOI of its own. `CITATION.cff`
+Each release is archived on Zenodo with a DOI of its own;
+[10.5281/zenodo.24800281](https://doi.org/10.5281/zenodo.24800281) always
+resolves to the latest one. `CITATION.cff`
 holds the citation, and GitHub's *Cite this repository* shows it. Cite the
 version that produced the numbers (`facet.__version__`, or Help ▸ About).
 
