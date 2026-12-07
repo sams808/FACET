@@ -2,6 +2,13 @@
 
 One line per commit, newest first; a version heading marks the commit that began it.
 
+## 2.1.2 — 2026-12-06
+
+- Version 2.1.2: an element symbol is read up to where it ends  `1b2cbd7`  2026-12-06
+- The author's ORCID in the citation files  `60e085a`  2026-12-03
+- The Zenodo DOI in the README and the citation file  `288436f`  2026-12-03
+- Changelog for 2.1.1  `8a30ed4`  2026-12-03
+
 ## 2.1.1 — 2026-12-03
 
 - Version 2.1.1: citation metadata for the Zenodo archive  `c8da55b`  2026-12-03
