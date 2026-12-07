@@ -237,13 +237,19 @@ def test_why_normalise_alone_is_not_enough():
     assert elements.normalise("1") == ""
     assert elements.normalise("type1") == "Type"
     assert elements.normalise("Ob") == "O"
-    assert elements.normalise("He") == "H"
-    assert elements.normalise("Kr") == "K"
+    # until 2.1.2 every element without tabulated properties was renamed
+    # (He to H, Kr to K); each symbol now reads as itself
+    assert elements.normalise("He") == "He"
+    assert elements.normalise("Kr") == "Kr"
 
 
 def test_symbols_the_crystal_model_would_change():
-    assert md_model.symbols_changed_by_normalise(["He", "Si", "Kr", "O"]) \
-        == {"He": "H", "Kr": "K"}
+    import gemmi
+
+    # no element symbol is changed any more; the guard stays for any that is
+    every = [gemmi.Element(z).name for z in range(1, 119)]
+    assert md_model.symbols_changed_by_normalise(every) == {}
+    assert md_model.symbols_changed_by_normalise(["He", "Si", "Kr", "O"]) == {}
     common = ["O", "F", "Cl", "Si", "Al", "B", "P", "Na", "K", "Ca", "Mg",
               "Bi", "Pb", "Ge", "Ti", "Zr", "Li", "Ba", "Sr", "Zn"]
     assert md_model.symbols_changed_by_normalise(common) == {}
@@ -653,12 +659,14 @@ def test_user_states_and_dropped_arrays_are_recorded():
     assert not any("origin" in note for note in structure.notes)
 
 
-def test_elements_the_crystal_model_would_rename_are_refused():
+def test_an_element_without_tabulated_properties_keeps_its_identity():
+    """Krypton was refused here while the crystal model read it as
+    potassium; it is now carried as itself."""
     frame = frame_from_arrays(["Kr", "O"], frac=[[0, 0, 0], [0.5, 0.5, 0.5]],
                               box_ang=np.eye(3) * 6.0)
     ox = model_oxidation(frame.species, {"Kr": 0})
-    with pytest.raises(ValueError, match="Kr to K"):
-        frame_to_structure(frame, ox)
+    structure = frame_to_structure(frame, ox)
+    assert [site.element for site in structure.sites] == ["Kr", "O"]
 
 
 # ---------------------------------------------------------------------------

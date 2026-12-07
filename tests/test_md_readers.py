@@ -468,16 +468,16 @@ def test_mass_matching():
 
 
 def test_the_weights_are_the_ones_elements_info_gives():
-    """The table comes from gemmi directly because elements.info normalises
-    (info('He') is hydrogen); where normalise keeps the symbol, the two agree."""
+    """The table comes from gemmi directly; elements.info agrees with it
+    for every element (until 2.1.2 info('He') was hydrogen's)."""
     weights = dict(md_readers.element_weights_amu())
     checked = 0
     for symbol, weight in weights.items():
         if elements.normalise(symbol) == symbol:
             assert elements.info(symbol).weight == weight
             checked += 1
-    assert checked > 80
-    assert weights["He"] != elements.info("He").weight
+    assert checked > 100
+    assert weights["He"] == elements.info("He").weight
 
 
 # ---------------------------------------------------------------------------

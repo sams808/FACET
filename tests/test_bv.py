@@ -198,6 +198,36 @@ def test_label_normalisation(label, expect):
     assert elements.normalise(label) == expect
 
 
+@pytest.mark.parametrize("label,expect", [
+    # a capital after the symbol: the case says where it ends (2.1.2; it
+    # was read as F, S, C, N and "Alt" before)
+    ("FeM2", "Fe"), ("SrX1", "Sr"), ("CaNa", "Ca"), ("Nao", "Na"),
+    ("AlT", "Al"), ("MgM1", "Mg"), ("TiT1", "Ti"),
+    # a small letter that is no element with the capital: one letter
+    ("Ow1", "O"), ("Oh1", "O"), ("Ob", "O"), ("Hw", "H"), ("Bo1", "B"),
+    # one case only: two letters where they are an element
+    ("NA", "Na"), ("CA1", "Ca"), ("FEM2", "Fe"), ("OW1", "O"), ("OH", "O"),
+    # elements without tabulated properties are still themselves
+    ("Kr", "Kr"), ("He", "He"), ("Ne", "Ne"), ("Ar1", "Ar"), ("Cm", "Cm"),
+    ("Og", "Og"), ("D1", "D"),
+    # no element at all
+    ("Xx1", "Xx"), ("1", ""), ("", ""),
+])
+def test_a_label_is_read_up_to_where_its_symbol_ends(label, expect):
+    assert elements.normalise(label) == expect
+
+
+def test_every_element_symbol_reads_as_itself():
+    """Outside check: gemmi's periodic table, Z = 1 to 118."""
+    import gemmi
+
+    for z in range(1, 119):
+        symbol = gemmi.Element(z).name
+        assert elements.normalise(symbol) == symbol, symbol
+        assert elements.normalise(symbol + "1") == symbol, symbol
+        assert elements.normalise(symbol.upper() + "1") == symbol, symbol
+
+
 def test_anion_assignment_is_by_electronegativity():
     assert elements.more_electronegative("Bi", "O") == "O"
     assert elements.more_electronegative("Na", "F") == "F"

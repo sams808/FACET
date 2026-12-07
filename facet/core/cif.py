@@ -96,11 +96,35 @@ def read(path: str | Path, block: str | None = None) -> Structure:
         year=_int(blk, "_journal_year"),
     )
     out.notes.append(f"symmetry expansion used {symmetry_note}")
+    # gemmi copies the label into type_symbol when the file has no such
+    # column, so what the file states is read from the block itself
+    stated = _type_symbols_stated(blk)
+    from_labels = [s for s in sites if s.label not in stated]
+    if from_labels:
+        shown = ", ".join(f"{s.label} as {s.element}" for s in from_labels[:6])
+        more = f" and {len(from_labels) - 6} more" if len(from_labels) > 6 else ""
+        out.notes.append(
+            f"{len(from_labels)} site(s) state no _atom_site_type_symbol; their "
+            f"element is read from the label: {shown}{more}")
     out.bond_loops = _bond_loop(blk)
     if out.bond_loops:
         out.notes.append(f"the file lists {len(out.bond_loops)} bonds of its "
                          "own (_geom_bond)")
     _annotate_symmetry(out)
+    return out
+
+
+def _type_symbols_stated(blk) -> set[str]:
+    """The labels whose row of the atom-site loop states a type symbol."""
+    try:
+        loop = blk.find(["_atom_site_label", "_atom_site_type_symbol"])
+    except Exception:                                # noqa: BLE001
+        return set()
+    out = set()
+    for row in loop:
+        symbol = str(row[1]).strip("'\"")
+        if symbol not in ("", "?", "."):
+            out.add(str(row[0]).strip("'\""))
     return out
 
 

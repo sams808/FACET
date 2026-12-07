@@ -1,5 +1,5 @@
 """Single source of truth for the application version."""
 
-__version__ = "2.1.1"
+__version__ = "2.1.2"
 NAME = "FACET"
 TAGLINE = "Coordination analysis, cut by bond valence"

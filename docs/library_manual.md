@@ -1,6 +1,6 @@
 # FACET in your own Python code
 
-A manual for the FACET library, version 2.1.1.
+A manual for the FACET library, version 2.1.2.
 
 Everything the FACET window computes, called from a script or a notebook:
 coordination numbers cut by bond valence, bond-valence sums, powder patterns
@@ -35,7 +35,7 @@ print(facet.selfcheck().title)
 ```
 
 ```text
-2.1.1
+2.1.2
 90 of 90 checks within tolerance
 ```
 

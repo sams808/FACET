@@ -35,6 +35,16 @@ ELECTRONEGATIVITY: dict[str, float] = {
     "Th": 1.30, "Pa": 1.50, "U": 1.38, "Np": 1.36, "Pu": 1.28, "Am": 1.13,
 }
 
+# Every element symbol, Z = 1 to 118. The tables in this module hold only the
+# elements they have data for; a symbol is recognised from this list, so that
+# krypton is not read as potassium for want of an electronegativity.
+SYMBOLS: frozenset[str] = frozenset("""
+    H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni
+    Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe
+    Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au
+    Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf
+    Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og D""".split())
+
 # Species that act as the anion in essentially every inorganic structure FACET
 # will see. Used only as a tie-break; the electronegativity rule is primary.
 TYPICAL_ANIONS = ("O", "F", "Cl", "Br", "I", "S", "Se", "Te", "N", "H", "C", "P")
@@ -173,12 +183,24 @@ def info(symbol: str) -> ElementInfo:
     return out
 
 
+def _known(symbol: str) -> bool:
+    return symbol in SYMBOLS or symbol in COLOR or symbol in COMMON_OX
+
+
 def normalise(label: str) -> str:
     """Reduce a CIF type symbol or site label to a bare element symbol.
 
     CIFs write the same element as ``Na``, ``Na1``, ``Na+``, ``Na+1``, ``NA``
-    and ``Na1+`` depending on the depositor and the database. Everything after
-    the leading alphabetic run is dropped, and the case is normalised.
+    and ``Na1+`` depending on the depositor and the database, and site labels
+    carry more letters after it: ``FeM2``, ``SrX1``, ``CaNa``, ``OW1``,
+    ``Oh1``. Only the leading run of letters is read.
+
+    In a run written in both cases the case marks where the symbol ends: a
+    capital, then at most one small letter (``FeM2`` is Fe, ``CaNa`` is Ca,
+    ``Ow`` is O). A run in one case says nothing of that, and is read as a
+    two-letter element where there is one (``NA`` is Na, ``CA1`` is Ca),
+    otherwise as one letter (``OW1`` is O). A run that starts with no element
+    symbol comes back with its case normalised and is not an element.
     """
     s = str(label).strip()
     if not s:
@@ -191,16 +213,20 @@ def normalise(label: str) -> str:
             break
     if not alpha:
         return ""
-    sym = "".join(alpha)
-    # 'NA' -> 'Na'; 'c' -> 'C'
-    sym = sym[0].upper() + sym[1:].lower()
-    if sym in ELECTRONEGATIVITY or sym in COMMON_OX or sym in COLOR:
-        return sym
-    # two-letter guess failed; try the first letter alone ('Om' from a label)
-    one = sym[0]
-    if one in ELECTRONEGATIVITY or one in COMMON_OX:
-        return one
-    return sym
+    run = "".join(alpha)
+    first = run[0].upper()
+    mixed = run[0].isupper() and not run.isupper()
+    if mixed:
+        if len(run) > 1 and run[1].islower() and _known(first + run[1]):
+            return first + run[1]
+        if _known(first):
+            return first
+    else:
+        if len(run) > 1 and _known(first + run[1].lower()):
+            return first + run[1].lower()
+        if _known(first):
+            return first
+    return first + run[1:].lower()
 
 
 def is_anion_like(symbol: str) -> bool:

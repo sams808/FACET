@@ -924,21 +924,20 @@ def test_a_state_beyond_the_int64_cast_is_refused_not_flipped():
     assert table.is_anion.tolist() == [False, True]
 
 
-def test_an_element_normalise_would_rename_gets_no_parameter():
-    """ParameterSet.get normalises its arguments, so 'Kr' would be looked up
-    as potassium. The engine gives such a pair no parameter and says why.
-    Kr at state 1, so the trap is Table 2's fitted K(I)-O; at another state
-    it would reach the estimator, which needs pymatgen, an optional extra."""
+def test_krypton_is_never_given_potassiums_parameters():
+    """ParameterSet.get normalises its arguments, and until 2.1.2 'Kr' was
+    normalised to 'K', so krypton was looked up as potassium (the engine
+    caught it and gave the pair no parameter). Kr now reads as Kr, and K(I)'s
+    fitted parameter is never returned for it."""
     frame = md_model.frame_from_arrays(
         ["Kr", "O", "O", "Si"], [[1.0, 1, 1], [3.0, 1, 1], [1.0, 3, 1],
                                  [5.0, 5, 5]], box_ang=np.eye(3) * 12.0)
-    trap = bv.DEFAULT.get("Kr", 1, "O")
-    assert trap is not None and trap.fitted
+    potassium = bv.DEFAULT.get("K", 1, "O")
+    found = bv.DEFAULT.get("Kr", 1, "O")
+    assert found is None or (found.cation == "Kr" and not found.fitted)
+    assert found is None or found.r0 != potassium.r0
     table, _ = bulk.analyse_frame(frame, [1, -2, -2, 4])
-    kr = 0
-    assert table.params.category[("Kr", 1, "O")] == "none"
-    assert table.n_listed[kr] == 0 and table.n_unparameterised[kr] >= 2
-    assert any("Kr (elements.normalise reads it as K)" in n for n in table.notes)
+    assert not any("normalise reads it as" in n for n in table.notes)
 
 
 def test_a_state_of_zero_is_on_the_cation_side_and_noted():
